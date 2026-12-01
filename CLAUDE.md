@@ -196,12 +196,17 @@ Key-value settings for surveys.
 ### Survey Response Flow
 This engine uses a simplified approach for email-based duplicate prevention:
 
-1. **Survey Access**: User clicks survey link with email parameter from external platform
-2. **Duplicate Check**: System checks if participant record exists for [survey_id, email] combination
-3. **Already Completed**: If participant exists with status 'completed' → show "already completed" message
-4. **New Participant**: If no participant record → create participant with status 'invited' and email
-5. **Survey Completion**: When user submits survey → update participant status to 'completed' + create response record
+1. **Invitation**: The host application creates the participant (status 'invited') for each person
+   allowed to answer. The participant *is* the permission: the engine never creates one.
+2. **Survey Access**: The user's email comes from `config.current_user_email_method`.
+3. **Not Invited**: If there is no participant for [survey_id, email] → "not invited" message
+4. **Already Completed**: If the participant is 'completed' → "already completed" message
+5. **Survey Completion**: When user submits survey → update participant status to 'completed' and
+   the response's `completed_at`
 6. **One Response Per Email**: Unique index on [survey_id, email] prevents duplicate responses
+
+Both `answer` (the form) and `submit_answer` (the POST) enforce 3 and 4. Until 0.1.23 only the
+form did, so a direct POST could skip them; a check on one of the two is not enough.
 
 **Key Features:**
 - Email-based duplicate prevention (one response per email per survey)
