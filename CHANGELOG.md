@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.23] - 2026-12-01
+
+### Fixed
+- `rails generate survey_engine:views` entregaba código viejo. Copiaba plantillas guardadas en
+  `lib/generators/survey_engine/templates/`, que nadie actualizaba desde agosto de 2025: el
+  `conditional_flow_helper.rb` exportado traía 400 líneas de JavaScript que la gema ya había sacado
+  (547 líneas contra 211), la vista `answer` no mostraba las preguntas de ranking ni disparaba las
+  condicionales, y el CSS (872 líneas contra 1744) quedaba en `app/assets/stylesheets/survey_engine.css`,
+  una ruta que nada enlazaba. Ahora copia los archivos reales de la gema a las mismas rutas, donde
+  reemplazan a los de la gema: `app/views/survey_engine/` y
+  `app/assets/stylesheets/survey_engine/application.css`. Las plantillas se borraron, así que no
+  pueden volver a quedar atrasadas.
+
+### Added
+- `rails generate survey_engine:helpers` (con `--helpers` para elegir cuáles), que `views` también
+  usa. Copia `app/helpers/survey_engine/` con un aviso de la versión de la gema de la que salió
+  cada helper; la versión y no la fecha, para que volver a correrlo sin cambios no marque conflicto.
+  Estaba escrito desde agosto de 2025 sin commitear.
+- Tests de los dos generadores: cada archivo copiado tiene que ser idéntico al de la gema.
+
+### Changed
+- README: documenta los generadores `views` y `helpers`, y repone cómo iniciar el JavaScript a mano,
+  que un cambio sin commitear borraba aunque la API sigue existiendo. El ejemplo de configuración
+  ya no muestra la opción `debug`, que el constructor nunca leyó (sólo lee `questions`).
+
 ## [0.1.22] - 2026-12-01
 
 ### Changed
