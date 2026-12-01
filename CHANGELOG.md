@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.24] - 2026-12-01
+
+### Fixed
+- `submit_answer` exige lo mismo que la acción `answer`: un email, participante en la encuesta (la
+  invitación) y que no la haya completado. Buscaba la respuesta en la sesión o por email sin revisar
+  nada de eso, con tres consecuencias. Sin invitación, completar reventaba con `NoMethodError`
+  (`complete!` sobre `nil`); guardar no escribía nada, porque `Answer` exige un `response`. Quien ya
+  había completado podía reescribir sus respuestas con un POST directo y volver a completar, lo que
+  movía su `completed_at` y cambiaba los resultados de una encuesta cerrada. Y un invitado sin
+  `Response`, con el formulario dentro de otra página y sin pasar por el GET de `answer` (que es el
+  que lo crea), perdía lo que enviaba. Ahora crea el `Response` si falta, y la sesión ya no se usa.
+  El mismo arreglo salió en empieza2 en 6.80.32, en su propio controller, que reemplaza al de la gema.
+- `rails generate survey_engine:controllers` copiaba una plantilla atrasada del controller (198
+  líneas de diferencia, sin la validación de que la pregunta sea de la encuesta ni este arreglo).
+  Ahora copia el real, como `views` desde 0.1.23, y la plantilla se borró. La de
+  `install --controller` es una adaptación a propósito (un `SurveysController` fuera del módulo), así
+  que se le aplicó el mismo arreglo a mano.
+- `CLAUDE.md` describía el flujo como "si no hay participante, se crea": era el documento de julio de
+  2025, anterior al chequeo de invitación. Ahora dice que el participante es el permiso, que lo crea
+  la app, y que el formulario y el POST tienen que exigir los dos chequeos.
+
 ## [0.1.23] - 2026-12-01
 
 ### Fixed
