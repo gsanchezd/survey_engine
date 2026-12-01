@@ -82,7 +82,6 @@ module SurveyEngine
         participant: @participant
       )
 
-      set_session_data(@email, @response.id)
       # Only show non-matrix-row questions in form (matrix rows are rendered by their parent)
       # Use already loaded questions to avoid additional queries
       @questions = @survey.questions.select { |q| q.matrix_parent_id.nil? }.sort_by(&:order_position)
@@ -96,7 +95,10 @@ module SurveyEngine
 
     def submit_answer
       @survey = Survey.find_by!(uuid: params[:id])
-      @response = find_current_response
+      @participant = participant_que_puede_responder
+      return unless @participant
+
+      @response = @participant.response || Response.create!(survey: @survey, participant: @participant)
 
       errors = []
       saved_count = 0
@@ -279,8 +281,6 @@ module SurveyEngine
             @response.complete!
             @response.participant.complete!
 
-            clear_session_data
-
             redirect_to completed_survey_path(@survey, email_params)
           end
         end
@@ -352,23 +352,30 @@ module SurveyEngine
       {}
     end
 
-    def set_session_data(email, response_id)
-      session[:response_id] = response_id
-    end
-
-    def clear_session_data
-      session.delete(:response_id)
-      # Don't clear email in manual mode as it's used across surveys
-    end
-
-    def find_current_response
-      if session[:response_id]
-        Response.find(session[:response_id])
-      else
-        email = resolve_participant_email
-        participant = Participant.find_by(survey: @survey, email: email)
-        participant&.response
+    # Sólo responde quien tiene participante en la encuesta (la invitación) y todavía no la
+    # completó: lo mismo que exige la acción answer antes de mostrar el formulario. Hasta 0.1.23 el
+    # POST buscaba la respuesta en la sesión o por email sin revisar nada de eso: sin invitación
+    # reventaba con NoMethodError y quien ya había completado podía reescribir sus respuestas.
+    # Devuelve nil después de redirigir.
+    def participant_que_puede_responder
+      email = resolve_participant_email
+      if email.blank?
+        redirect_to survey_path(@survey), alert: t("survey_engine.flash.authentication_required")
+        return nil
       end
+
+      participant = Participant.find_by(survey: @survey, email: email)
+      if participant.nil?
+        redirect_to survey_path(@survey), alert: t("survey_engine.flash.not_invited")
+        return nil
+      end
+
+      if participant.completed?
+        redirect_to completed_survey_path(@survey), alert: t("survey_engine.flash.already_completed")
+        return nil
+      end
+
+      participant
     end
 
     def validate_required_fields_for_completion(survey, response)
