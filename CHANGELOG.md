@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.22] - 2026-12-01
+
+### Changed
+- El CI usa `actions/checkout@v7` y `actions/upload-artifact@v7`, que corren en Node 24. Las v4
+  corrían en Node 20, que GitHub ya no soporta: las forzaba a Node 24 y dejaba un aviso de
+  deprecación en cada run. Se saltó la v6 que proponían los PRs de Dependabot (#3 y #4): la v7
+  también corre en Node 24 y sus cambios no tocan este workflow (checkout v7 bloquea los forks en
+  `pull_request_target`, que no se usa; upload-artifact v7 agrega `archive`, apagado por defecto).
+
 ## [0.1.21] - 2026-12-01
 
 ### Changed
