@@ -1,0 +1,5 @@
+# Commits de sólo formato que git blame debe saltar.
+# Local: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub lo lee solo).
+
+# style: rubocop -a sobre todo el repo
+e21ad63e95839aaaad379742c80f82ea7208ddfb
