@@ -3,7 +3,7 @@ module SurveyEngine
     extend ActiveSupport::Concern
 
     included do
-      has_many :surveys, class_name: 'SurveyEngine::Survey', as: :surveyable, dependent: :destroy
+      has_many :surveys, class_name: "SurveyEngine::Survey", as: :surveyable, dependent: :destroy
     end
 
     def active_surveys

@@ -15,7 +15,7 @@ module SurveyEngine
         qt.allows_options = true
         qt.allows_multiple_selections = false
       end
-      
+
       @template = SurveyTemplate.create!(name: "QA Evil Test #{Time.current.to_f}")
       @survey = Survey.create!(title: "Evil Survey", survey_template: @template, is_active: true)
       @participant = Participant.create!(survey: @survey, email: "qa@evil.com", status: "invited")
@@ -54,7 +54,7 @@ module SurveyEngine
       visible_questions = @response.visible_questions_for_response
       assert_equal 1, visible_questions.count
       assert_not_includes visible_questions, evil_q
-      
+
       # Should be 100% complete despite having a "required" question that can never show
       assert_equal 100.0, @response.completion_percentage
     end
@@ -85,7 +85,7 @@ module SurveyEngine
 
       # Test boundary: 4.99999 should NOT show
       Answer.create!(response: @response, question: parent_q, numeric_answer: 4.999)
-      
+
       visible_questions = @response.visible_questions_for_response
       assert_equal 1, visible_questions.count
       assert_not_includes visible_questions, exact_q
@@ -94,7 +94,7 @@ module SurveyEngine
       # Test boundary: exactly 5 should show
       @response.answers.destroy_all
       Answer.create!(response: @response, question: parent_q, numeric_answer: 5)
-      
+
       visible_questions = @response.visible_questions_for_response
       assert_equal 2, visible_questions.count
       assert_includes visible_questions, exact_q
@@ -141,7 +141,7 @@ module SurveyEngine
 
       # Test middle score (5) - should hide both conditionals
       Answer.create!(response: @response, question: satisfaction_q, numeric_answer: 5)
-      
+
       visible_questions = @response.visible_questions_for_response
       assert_equal 1, visible_questions.count
       assert_includes visible_questions, satisfaction_q
@@ -196,7 +196,7 @@ module SurveyEngine
       assert_includes visible_questions, trigger_q
       assert_not_includes visible_questions, conditional1
       assert_not_includes visible_questions, conditional2
-      
+
       # Should be 100% complete (only 1 visible question answered)
       assert_equal 100.0, @response.completion_percentage
     end
@@ -226,7 +226,7 @@ module SurveyEngine
 
       # Step 1: User gives low rating (3) - conditional should show
       parent_answer = Answer.create!(response: @response, question: parent_q, numeric_answer: 3)
-      
+
       visible_questions = @response.visible_questions_for_response
       assert_equal 2, visible_questions.count
       assert_includes visible_questions, conditional_q
@@ -246,10 +246,10 @@ module SurveyEngine
       visible_questions = @response.visible_questions_for_response
       assert_equal 1, visible_questions.count  # Only parent visible
       assert_not_includes visible_questions, conditional_q
-      
+
       # Should be 100% complete - conditional is now hidden so its answer doesn't matter
       assert_equal 100.0, @response.completion_percentage
-      
+
       # But the conditional answer should still exist in database
       assert conditional_answer.reload
       assert_equal "Problems here", conditional_answer.text_answer
@@ -282,7 +282,7 @@ module SurveyEngine
       # Don't answer anything
       visible_questions = @response.visible_questions_for_response
       assert_equal 1, visible_questions.count  # Only trigger (non-required)
-      
+
       # What happens with completion percentage when no required questions?
       completion = @response.completion_percentage
       assert completion.is_a?(Numeric), "Completion percentage should be numeric, got #{completion.class}"
@@ -319,7 +319,7 @@ module SurveyEngine
 
       visible_questions = @response.visible_questions_for_response
       assert_equal 2, visible_questions.count
-      
+
       # completion_percentage cuenta todas las preguntas visibles, no solo las obligatorias
       assert_equal 50.0, @response.completion_percentage
       assert_equal [ optional_conditional ], @response.unanswered_questions

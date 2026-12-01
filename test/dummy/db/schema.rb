@@ -17,9 +17,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "ranking_order"
-    t.index ["answer_id", "option_id"], name: "index_answer_options_on_answer_option", unique: true
-    t.index ["answer_id"], name: "index_survey_engine_answer_options_on_answer_id"
-    t.index ["option_id"], name: "index_survey_engine_answer_options_on_option_id"
+    t.index [ "answer_id", "option_id" ], name: "index_answer_options_on_answer_option", unique: true
+    t.index [ "answer_id" ], name: "index_survey_engine_answer_options_on_answer_id"
+    t.index [ "option_id" ], name: "index_survey_engine_answer_options_on_option_id"
   end
 
   create_table "survey_engine_answers", force: :cascade do |t|
@@ -34,10 +34,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "answered_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["answered_at"], name: "index_survey_engine_answers_on_answered_at"
-    t.index ["question_id"], name: "index_survey_engine_answers_on_question_id"
-    t.index ["response_id", "question_id"], name: "index_answers_on_response_question", unique: true
-    t.index ["response_id"], name: "index_survey_engine_answers_on_response_id"
+    t.index [ "answered_at" ], name: "index_survey_engine_answers_on_answered_at"
+    t.index [ "question_id" ], name: "index_survey_engine_answers_on_question_id"
+    t.index [ "response_id", "question_id" ], name: "index_answers_on_response_question", unique: true
+    t.index [ "response_id" ], name: "index_survey_engine_answers_on_response_id"
   end
 
   create_table "survey_engine_options", force: :cascade do |t|
@@ -51,9 +51,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.text "skip_logic"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["question_id", "is_active"], name: "index_survey_engine_options_on_question_id_and_is_active"
-    t.index ["question_id", "order_position"], name: "index_survey_engine_options_on_question_id_and_order_position", unique: true
-    t.index ["question_id"], name: "index_survey_engine_options_on_question_id"
+    t.index [ "question_id", "is_active" ], name: "index_survey_engine_options_on_question_id_and_is_active"
+    t.index [ "question_id", "order_position" ], name: "index_survey_engine_options_on_question_id_and_order_position", unique: true
+    t.index [ "question_id" ], name: "index_survey_engine_options_on_question_id"
   end
 
   create_table "survey_engine_participants", force: :cascade do |t|
@@ -63,9 +63,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["status"], name: "index_survey_engine_participants_on_status"
-    t.index ["survey_id", "email"], name: "index_participants_on_survey_email", unique: true
-    t.index ["survey_id"], name: "index_survey_engine_participants_on_survey_id"
+    t.index [ "status" ], name: "index_survey_engine_participants_on_status"
+    t.index [ "survey_id", "email" ], name: "index_participants_on_survey_email", unique: true
+    t.index [ "survey_id" ], name: "index_survey_engine_participants_on_survey_id"
   end
 
   create_table "survey_engine_question_conditional_options", force: :cascade do |t|
@@ -73,9 +73,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.integer "option_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["option_id"], name: "index_survey_engine_question_conditional_options_on_option_id"
-    t.index ["question_id", "option_id"], name: "index_question_conditional_options_unique", unique: true
-    t.index ["question_id"], name: "idx_on_question_id_cb5e31ff0b"
+    t.index [ "option_id" ], name: "index_survey_engine_question_conditional_options_on_option_id"
+    t.index [ "question_id", "option_id" ], name: "index_question_conditional_options_unique", unique: true
+    t.index [ "question_id" ], name: "idx_on_question_id_cb5e31ff0b"
   end
 
   create_table "survey_engine_question_types", force: :cascade do |t|
@@ -85,7 +85,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.boolean "allows_multiple_selections", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_survey_engine_question_types_on_name", unique: true
+    t.index [ "name" ], name: "index_survey_engine_question_types_on_name", unique: true
   end
 
   create_table "survey_engine_questions", force: :cascade do |t|
@@ -120,14 +120,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.decimal "conditional_value_2"
     t.string "conditional_logic_type", default: "single"
     t.string "conditional_type", default: "scale"
-    t.index ["conditional_logic_type"], name: "index_survey_engine_questions_on_conditional_logic_type"
-    t.index ["conditional_parent_id"], name: "index_survey_engine_questions_on_conditional_parent_id"
-    t.index ["conditional_type"], name: "index_survey_engine_questions_on_conditional_type"
-    t.index ["is_matrix_question"], name: "index_survey_engine_questions_on_is_matrix_question"
-    t.index ["matrix_parent_id", "order_position"], name: "idx_matrix_questions_parent_order"
-    t.index ["matrix_parent_id"], name: "index_survey_engine_questions_on_matrix_parent_id"
-    t.index ["question_type_id"], name: "index_survey_engine_questions_on_question_type_id"
-    t.index ["survey_template_id"], name: "index_survey_engine_questions_on_survey_template_id"
+    t.index [ "conditional_logic_type" ], name: "index_survey_engine_questions_on_conditional_logic_type"
+    t.index [ "conditional_parent_id" ], name: "index_survey_engine_questions_on_conditional_parent_id"
+    t.index [ "conditional_type" ], name: "index_survey_engine_questions_on_conditional_type"
+    t.index [ "is_matrix_question" ], name: "index_survey_engine_questions_on_is_matrix_question"
+    t.index [ "matrix_parent_id", "order_position" ], name: "idx_matrix_questions_parent_order"
+    t.index [ "matrix_parent_id" ], name: "index_survey_engine_questions_on_matrix_parent_id"
+    t.index [ "question_type_id" ], name: "index_survey_engine_questions_on_question_type_id"
+    t.index [ "survey_template_id" ], name: "index_survey_engine_questions_on_survey_template_id"
   end
 
   create_table "survey_engine_responses", force: :cascade do |t|
@@ -136,9 +136,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["completed_at"], name: "index_survey_engine_responses_on_completed_at"
-    t.index ["participant_id"], name: "index_survey_engine_responses_on_participant_id"
-    t.index ["survey_id"], name: "index_survey_engine_responses_on_survey_id"
+    t.index [ "completed_at" ], name: "index_survey_engine_responses_on_completed_at"
+    t.index [ "participant_id" ], name: "index_survey_engine_responses_on_participant_id"
+    t.index [ "survey_id" ], name: "index_survey_engine_responses_on_survey_id"
   end
 
   create_table "survey_engine_survey_templates", force: :cascade do |t|
@@ -147,8 +147,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "questions_count", default: 0, null: false
-    t.index ["is_active"], name: "index_survey_engine_survey_templates_on_is_active"
-    t.index ["name"], name: "index_survey_engine_survey_templates_on_name"
+    t.index [ "is_active" ], name: "index_survey_engine_survey_templates_on_is_active"
+    t.index [ "name" ], name: "index_survey_engine_survey_templates_on_name"
   end
 
   create_table "survey_engine_surveys", force: :cascade do |t|
@@ -163,11 +163,11 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.integer "questions_count", default: 0, null: false
     t.integer "participants_count", default: 0, null: false
     t.integer "survey_template_id", null: false
-    t.index ["global", "is_active"], name: "index_survey_engine_surveys_on_global_and_is_active"
-    t.index ["is_active"], name: "index_survey_engine_surveys_on_is_active"
-    t.index ["survey_template_id"], name: "index_survey_engine_surveys_on_survey_template_id"
-    t.index ["surveyable_type", "surveyable_id"], name: "index_survey_engine_surveys_on_surveyable"
-    t.index ["uuid"], name: "index_survey_engine_surveys_on_uuid", unique: true
+    t.index [ "global", "is_active" ], name: "index_survey_engine_surveys_on_global_and_is_active"
+    t.index [ "is_active" ], name: "index_survey_engine_surveys_on_is_active"
+    t.index [ "survey_template_id" ], name: "index_survey_engine_surveys_on_survey_template_id"
+    t.index [ "surveyable_type", "surveyable_id" ], name: "index_survey_engine_surveys_on_surveyable"
+    t.index [ "uuid" ], name: "index_survey_engine_surveys_on_uuid", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -178,8 +178,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_11_220635) do
     t.datetime "remember_created_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index [ "email" ], name: "index_users_on_email", unique: true
+    t.index [ "reset_password_token" ], name: "index_users_on_reset_password_token", unique: true
   end
 
   add_foreign_key "survey_engine_answer_options", "survey_engine_answers", column: "answer_id"

@@ -133,7 +133,7 @@ module SurveyEngine
                   next
                 end
               end
-              
+
               # Always build the association for new records
               if answer.new_record?
                 answer.answer_options.build(option: option)
@@ -153,7 +153,7 @@ module SurveyEngine
                   errors << "Invalid option ID: #{option_id} for question #{question_id}"
                   next
                 end
-                
+
                 if answer.new_record?
                   answer.answer_options.build(option: option)
                 else

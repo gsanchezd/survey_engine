@@ -3,7 +3,7 @@ module SurveyEngine
     def self.table_name_prefix
       "survey_engine_"
     end
-    
+
     belongs_to :survey
     belongs_to :participant
     has_many :answers, dependent: :destroy
@@ -28,7 +28,7 @@ module SurveyEngine
 
     def completion_time
       return nil unless completed? && created_at.present?
-      
+
       completed_at - created_at
     end
 
@@ -39,16 +39,16 @@ module SurveyEngine
     def completion_percentage
       visible_questions = visible_questions_for_response
       total_visible = visible_questions.count
-      
+
       return 100 if total_visible == 0  # No questions to answer means complete
-      
+
       answered_questions = answers.joins(:question)
                                   .where(question: visible_questions)
                                   .count
-      
+
       (answered_questions.to_f / total_visible * 100).round(2)
     end
-    
+
     # Get questions that should be visible based on conditional logic and answers
     def visible_questions_for_response
       QuestionVisibilityService.new(self).visible_questions
@@ -78,7 +78,7 @@ module SurveyEngine
 
     def participant_belongs_to_survey
       return unless participant.present? && survey.present?
-      
+
       unless participant.survey_id == survey.id
         errors.add(:participant, "must belong to the same survey")
       end
@@ -86,10 +86,10 @@ module SurveyEngine
 
     def revert_participant_status
       return unless participant.present?
-      
+
       # Revert participant back to invited status
       participant.update!(
-        status: 'invited',
+        status: "invited",
         completed_at: nil
       )
     end

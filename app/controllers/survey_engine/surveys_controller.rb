@@ -21,12 +21,12 @@ module SurveyEngine
       @survey = Survey.includes(
         :survey_template,
         questions: [
-          :question_type, 
+          :question_type,
           :options,
-          { matrix_sub_questions: [:question_type, :options] }
+          { matrix_sub_questions: [ :question_type, :options ] }
         ]
       ).find_by!(uuid: params[:id])
-      
+
       @email = resolve_participant_email
 
       if @email.present?
@@ -48,14 +48,14 @@ module SurveyEngine
       @survey = Survey.includes(
         :survey_template,
         questions: [
-          :question_type, 
-          :options, 
-          :conditional_questions, 
-          :conditional_parent, 
-          { matrix_sub_questions: [:question_type, :options] }
+          :question_type,
+          :options,
+          :conditional_questions,
+          :conditional_parent,
+          { matrix_sub_questions: [ :question_type, :options ] }
         ]
       ).find_by!(uuid: params[:id])
-      
+
       @email = resolve_participant_email
 
       if @email.blank?
@@ -154,7 +154,7 @@ module SurveyEngine
                   next
                 end
               end
-              
+
               # Always build the association for new records
               if answer.new_record?
                 answer.answer_options.build(option: option)
@@ -182,7 +182,7 @@ module SurveyEngine
                   errors << "Invalid option ID: #{option_id} for question #{question_id}"
                   next
                 end
-                
+
                 if answer.new_record?
                   answer.answer_options.build(option: option)
                 else
@@ -204,7 +204,7 @@ module SurveyEngine
             if answer_data["ranking"].present?
               ranking_errors = []
               valid_rankings = []
-              
+
               # First, validate all rankings and collect valid ones
               answer_data["ranking"].each do |option_id, ranking_order|
                 # SECURITY: Validate option belongs to current question
@@ -213,32 +213,32 @@ module SurveyEngine
                   ranking_errors << "Invalid option ID: #{option_id}"
                   next
                 end
-                
+
                 valid_rankings << { option: option, ranking_order: ranking_order.to_i }
               end
-              
+
               # If we have ranking errors, add them and skip
               if ranking_errors.any?
                 errors << "#{question.title}: #{ranking_errors.uniq.join('; ')}"
                 next
               end
-              
+
               # Clear existing answer_options for ranking questions to avoid duplicates
               if answer.persisted?
                 answer.answer_options.destroy_all
               end
-              
+
               # Build all ranking options at once
               valid_rankings.each do |ranking_data|
                 if answer.new_record?
                   answer.answer_options.build(
-                    option: ranking_data[:option], 
+                    option: ranking_data[:option],
                     ranking_order: ranking_data[:ranking_order]
                   )
                 else
                   # For existing answers, create the options directly
                   answer_option = answer.answer_options.create(
-                    option: ranking_data[:option], 
+                    option: ranking_data[:option],
                     ranking_order: ranking_data[:ranking_order]
                   )
                   unless answer_option.persisted?
@@ -246,7 +246,7 @@ module SurveyEngine
                   end
                 end
               end
-              
+
               # Add consolidated error if any ranking errors occurred during creation
               if ranking_errors.any?
                 errors << "#{question.title}: #{ranking_errors.uniq.join('; ')}"
@@ -299,7 +299,7 @@ module SurveyEngine
         @survey = Survey.includes(questions: :question_type).find_by!(uuid: params[:id])
       @email = resolve_participant_email
       @participant = Participant.find_by(survey: @survey, email: @email)
-      
+
       if @participant
         @response = @participant.response
         # Preload answers with their associations to avoid N+1
@@ -488,10 +488,10 @@ module SurveyEngine
           ranking_options.each_with_index do |answer_option, index|
             option_text = answer_option.option.option_text
             position = index + 1
-            
+
             ranking_data[option_text] ||= []
             ranking_data[option_text] << position
-            
+
             position_counts[position] ||= {}
             position_counts[position][option_text] = (position_counts[position][option_text] || 0) + 1
           end

@@ -3,7 +3,7 @@
 
 module SurveyEngine
   puts "🎯 Creating Student Satisfaction Survey..."
-  
+
   # Clean up any existing survey with the same name
   existing_template = SurveyTemplate.find_by(name: "Encuesta de Satisfacción Estudiantes (Módulo)")
   if existing_template
@@ -13,7 +13,7 @@ module SurveyEngine
     # Then remove the template
     existing_template.destroy
   end
-  
+
   # Ensure we have the question types we need (use existing types)
   question_types = {
     'matrix_scale' => 'Matrix question with scale ratings',
@@ -63,7 +63,7 @@ module SurveyEngine
     { text: "De acuerdo", value: "4" },
     { text: "Muy de acuerdo", value: "5" }
   ]
-  
+
   scale_options.each_with_index do |opt, idx|
     Option.create!(
       question: q1,
@@ -328,7 +328,7 @@ module SurveyEngine
   position += 1
 
   # Options for detractors question
-  detractor_options = ["Contenido", "Staff ADL", "Team Docente", "Modalidad de clases"]
+  detractor_options = [ "Contenido", "Staff ADL", "Team Docente", "Modalidad de clases" ]
   detractor_options.each_with_index do |option_text, idx|
     Option.create!(
       question: q12,
@@ -358,7 +358,7 @@ module SurveyEngine
   position += 1
 
   # Options for passives question
-  passive_options = ["Contenido", "Staff ADL", "Team Docente", "Modalidad de clases"]
+  passive_options = [ "Contenido", "Staff ADL", "Team Docente", "Modalidad de clases" ]
   passive_options.each_with_index do |option_text, idx|
     Option.create!(
       question: q13,
@@ -386,7 +386,7 @@ module SurveyEngine
   position += 1
 
   # Options for promoters question
-  promoter_options = ["Contenido", "Staff ADL", "Team Docente", "Modalidad de clases"]
+  promoter_options = [ "Contenido", "Staff ADL", "Team Docente", "Modalidad de clases" ]
   promoter_options.each_with_index do |option_text, idx|
     Option.create!(
       question: q14,
@@ -419,29 +419,29 @@ module SurveyEngine
   puts "✅ Survey template created successfully!"
   puts "📊 Total questions created: #{template.questions.count}"
   puts "🔀 Conditional questions: #{template.questions.where.not(conditional_parent_id: nil).count}"
-  
+
   # Create a survey instance from the template
   survey = Survey.create!(
     title: "Encuesta de Satisfacción - Módulo Demo",
     survey_template: template,
     is_active: true
   )
-  
+
   puts "📋 Survey created: #{survey.title}"
   puts "🆔 Survey UUID: #{survey.uuid}"
-  
+
   # Add invitation for demo user
   demo_user_email = "user@survey.com"
-  
+
   participant = Participant.create!(
     survey: survey,
     email: demo_user_email,
     status: 'invited'
   )
-  
+
   puts "👤 Demo user invitation created for: #{demo_user_email}"
   puts "🔗 Survey URL: /surveys/#{survey.uuid}?email=#{CGI.escape(demo_user_email)}"
-  
+
   # Display conditional logic summary
   puts "\n🎯 Conditional Logic Summary:"
   puts "   - NPS 0-6: Shows 'What didn't you like?' (Detractors)"

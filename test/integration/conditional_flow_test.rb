@@ -55,12 +55,12 @@ module SurveyEngine
 
       # Test various satisfaction scores
       test_scenarios = [
-        { score: 2, shows: [improvement_question], hides: [praise_question] },
-        { score: 4, shows: [improvement_question], hides: [praise_question] },
-        { score: 5, shows: [], hides: [improvement_question, praise_question] },
-        { score: 7, shows: [], hides: [improvement_question, praise_question] },
-        { score: 8, shows: [praise_question], hides: [improvement_question] },
-        { score: 10, shows: [praise_question], hides: [improvement_question] }
+        { score: 2, shows: [ improvement_question ], hides: [ praise_question ] },
+        { score: 4, shows: [ improvement_question ], hides: [ praise_question ] },
+        { score: 5, shows: [], hides: [ improvement_question, praise_question ] },
+        { score: 7, shows: [], hides: [ improvement_question, praise_question ] },
+        { score: 8, shows: [ praise_question ], hides: [ improvement_question ] },
+        { score: 10, shows: [ praise_question ], hides: [ improvement_question ] }
       ]
 
       test_scenarios.each do |scenario|
@@ -70,18 +70,18 @@ module SurveyEngine
 
         # Test which questions should show
         next_questions = satisfaction_question.next_questions_for_answer(score)
-        
+
         expected_shows.each do |question|
-          assert_includes next_questions, question, 
+          assert_includes next_questions, question,
             "Question '#{question.title}' should show for score #{score}"
-          assert question.should_show?(score), 
+          assert question.should_show?(score),
             "Question '#{question.title}' should_show? should return true for score #{score}"
         end
 
         expected_hides.each do |question|
-          assert_not_includes next_questions, question, 
+          assert_not_includes next_questions, question,
             "Question '#{question.title}' should not show for score #{score}"
-          assert_not question.should_show?(score), 
+          assert_not question.should_show?(score),
             "Question '#{question.title}' should_show? should return false for score #{score}"
         end
       end
@@ -289,7 +289,7 @@ module SurveyEngine
 
       # Verify all questions have correct order positions
       ordered_questions = @survey_template.questions.ordered
-      assert_equal [1, 2, 3, 4], ordered_questions.map(&:order_position)
+      assert_equal [ 1, 2, 3, 4 ], ordered_questions.map(&:order_position)
 
       # Verify conditional question is in the right position
       assert_equal q3_conditional, ordered_questions[2]
@@ -298,8 +298,8 @@ module SurveyEngine
       root_questions = @survey_template.questions.root_questions.ordered
       conditional_questions = @survey_template.questions.conditional_questions.ordered
 
-      assert_equal [q1, q2, q4], root_questions
-      assert_equal [q3_conditional], conditional_questions
+      assert_equal [ q1, q2, q4 ], root_questions
+      assert_equal [ q3_conditional ], conditional_questions
     end
 
     test "should handle edge cases in conditional evaluation" do
@@ -362,7 +362,7 @@ module SurveyEngine
       assert Question.exists?(conditional_id)
 
       # Destroy parent question
-      assert_difference('Question.count', -2) do
+      assert_difference("Question.count", -2) do
         parent_question.destroy!
       end
 

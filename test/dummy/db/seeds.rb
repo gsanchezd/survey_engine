@@ -240,7 +240,7 @@ ranking_options_data = [
 
 ranking_options_data.each_with_index do |option_data, index|
   SurveyEngine::Option.find_or_create_by(
-    question: q9, 
+    question: q9,
     option_value: option_data[:value]
   ) do |opt|
     opt.option_text = option_data[:text]

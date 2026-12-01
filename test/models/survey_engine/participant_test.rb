@@ -32,14 +32,14 @@ module SurveyEngine
 
     test "should validate status values through enum" do
       participant = Participant.new(survey: @survey, email: "test@example.com")
-      
+
       # Valid statuses should work
       participant.status = "invited"
       assert participant.status == "invited"
-      
+
       participant.status = "completed"
       assert participant.status == "completed"
-      
+
       # Invalid status should raise ArgumentError (handled by enum)
       assert_raises(ArgumentError) do
         participant.status = "invalid"
@@ -48,7 +48,7 @@ module SurveyEngine
 
     test "should require unique email per survey" do
       Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       duplicate = Participant.new(survey: @survey, email: "test@example.com")
       assert_invalid duplicate
       assert_validation_error duplicate, :email
@@ -60,9 +60,9 @@ module SurveyEngine
         title: "Other Survey #{SecureRandom.hex(4)}",
         survey_template: other_template
       )
-      
+
       Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       participant_in_other_survey = Participant.new(survey: other_survey, email: "test@example.com")
       assert participant_in_other_survey.valid?
     end
@@ -87,10 +87,10 @@ module SurveyEngine
 
     test "should support status enum" do
       participant = Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       assert participant.invited?
       assert_not participant.completed?
-      
+
       participant.completed!
       assert participant.completed?
       assert_not participant.invited?
@@ -100,13 +100,13 @@ module SurveyEngine
     test "should have scopes for status" do
       invited_participant = Participant.create!(survey: @survey, email: "invited@example.com")
       completed_participant = Participant.create!(survey: @survey, email: "completed@example.com", status: "completed")
-      
+
       assert_includes Participant.invited, invited_participant
       assert_not_includes Participant.invited, completed_participant
-      
+
       assert_includes Participant.completed, completed_participant
       assert_not_includes Participant.completed, invited_participant
-      
+
       assert_includes Participant.pending, invited_participant
       assert_not_includes Participant.pending, completed_participant
     end
@@ -114,10 +114,10 @@ module SurveyEngine
     # Instance methods
     test "should check completion status" do
       participant = Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       assert participant.pending?
       assert_not participant.completed?
-      
+
       participant.complete!
       assert participant.completed?
       assert_not participant.pending?
@@ -125,12 +125,12 @@ module SurveyEngine
 
     test "complete! should update status and completed_at" do
       participant = Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       freeze_time = Time.current
       travel_to freeze_time do
         participant.complete!
       end
-      
+
       assert_equal "completed", participant.status
       # Allow for small time differences due to precision
       assert_in_delta freeze_time.to_f, participant.completed_at.to_f, 1
@@ -138,12 +138,12 @@ module SurveyEngine
 
     test "completion_time should calculate time difference" do
       participant = Participant.create!(survey: @survey, email: "test@example.com")
-      
+
       # Simulate completion 1 hour later
       travel 1.hour do
         participant.complete!
       end
-      
+
       assert_in_delta 1.hour, participant.completion_time, 1.second
     end
 
@@ -158,11 +158,11 @@ module SurveyEngine
       3.times do |i|
         Participant.create!(survey: @survey, email: "invited#{i}@example.com")
       end
-      
+
       2.times do |i|
         Participant.create!(survey: @survey, email: "completed#{i}@example.com", status: "completed")
       end
-      
+
       rate = Participant.completion_rate_for_survey(@survey)
       assert_equal 40.0, rate # 2 out of 5 = 40%
     end

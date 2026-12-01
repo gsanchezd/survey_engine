@@ -14,6 +14,6 @@ class CreateSurveyEngineSurveys < ActiveRecord::Migration[7.1]
 
     add_index :survey_engine_surveys, :status
     add_index :survey_engine_surveys, :is_active
-    add_index :survey_engine_surveys, [:global, :is_active]
+    add_index :survey_engine_surveys, [ :global, :is_active ]
   end
 end
