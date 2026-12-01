@@ -9,7 +9,7 @@ class CreateSurveyEngineParticipants < ActiveRecord::Migration[7.1]
       t.timestamps
     end
 
-    add_index :survey_engine_participants, [:survey_id, :email], unique: true, name: 'index_participants_on_survey_email'
+    add_index :survey_engine_participants, [ :survey_id, :email ], unique: true, name: 'index_participants_on_survey_email'
     add_index :survey_engine_participants, :status
   end
 end

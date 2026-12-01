@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.21] - 2026-12-01
+
+### Changed
+- El CI vuelve a correr y queda en verde. Llevaba fallando desde antes de 0.1.19 sin que se notara:
+  primero porque pedía Ruby 3.3.2, que ya no existe en sus imágenes (arreglado en 0.1.20), y al
+  pasar ese paso aparecieron dos fallas más. El job de tests corría
+  `bin/rails db:test:prepare test`, que en un engine no funciona: `bin/rails` toma el segundo
+  argumento como tarea de rake y el engine no define `test` (`Unrecognized command "test"`); ahora
+  son dos comandos. El de lint fallaba con 1084 infracciones de RuboCop, todas de formato, que se
+  corrigieron con `rubocop -a` en un commit propio, listado en `.git-blame-ignore-revs` para que
+  `git blame` siga apuntando al cambio real.
+- Se borra `test/dummy/app/controllers/surveys_controller.rb`: no tenía rutas (el `root` de la dummy
+  apunta al controller del engine) y le sobraba un `end`. Ningún test lo cargaba, por eso nadie lo vio.
+- Tests de las validaciones de ranking de `Answer`, que no tenían cobertura, y uno que fija que
+  `ranking_display_value` de una pregunta que no es de ranking devuelve su `display_value`. Un
+  cambio que no se commiteó lo pasaba a `"No answer"` para cortar un loop infinito que no existe:
+  `display_value` sólo llama a `ranking_display_value` cuando la pregunta sí es de ranking.
+
 ## [0.1.20] - 2026-11-25
 
 ### Changed

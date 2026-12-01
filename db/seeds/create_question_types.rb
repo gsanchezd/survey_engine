@@ -13,7 +13,7 @@ question_types = [
     follow_up: false
   },
   {
-    name: "textarea", 
+    name: "textarea",
     description: "Long text input (multi-line)",
     allows_options: false,
     allows_multiple_selections: false,
@@ -26,7 +26,7 @@ question_types = [
     allows_multiple_selections: false,
     follow_up: false
   },
-  
+
   # Numeric inputs
   {
     name: "number",
@@ -44,7 +44,7 @@ question_types = [
     follow_up: true,
     follow_up_type: "scale"
   },
-  
+
   # Date input
   {
     name: "date",
@@ -53,7 +53,7 @@ question_types = [
     allows_multiple_selections: false,
     follow_up: false
   },
-  
+
   # Boolean/Yes-No
   {
     name: "boolean",
@@ -63,7 +63,7 @@ question_types = [
     follow_up: true,
     follow_up_type: "both"
   },
-  
+
   # Choice-based questions
   {
     name: "single_choice",
@@ -97,7 +97,7 @@ question_types = [
     follow_up: true,
     follow_up_type: "option"
   },
-  
+
   # Ranking
   {
     name: "ranking",
@@ -107,7 +107,7 @@ question_types = [
     follow_up: true,
     follow_up_type: "option"
   },
-  
+
   # Matrix questions
   {
     name: "matrix_scale",
@@ -135,7 +135,7 @@ question_types.each do |qt_data|
     question_type.allows_options = qt_data[:allows_options]
     question_type.allows_multiple_selections = qt_data[:allows_multiple_selections]
   end
-  
+
   if qt.persisted?
     status = qt.previously_new_record? ? "✅ Created" : "📋 Exists"
     follow_up_info = qt_data[:follow_up] ? " (follow-up: #{qt_data[:follow_up_type]})" : " (no follow-up)"

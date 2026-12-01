@@ -27,11 +27,11 @@ module SurveyEngine
 
     def option_belongs_to_same_question
       return unless answer.present? && option.present?
-      
+
       # For matrix questions, options belong to the parent matrix question,
       # but answers belong to the matrix sub-questions (rows)
       answer_question = answer.question
-      
+
       if answer_question.is_matrix_row?
         # Check if option belongs to the parent matrix question
         parent_question = answer_question.matrix_parent

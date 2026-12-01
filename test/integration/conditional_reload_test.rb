@@ -11,12 +11,12 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
       # User model doesn't exist or Devise not configured, skip authentication
       puts "Skipping authentication: #{e.message}"
     end
-    
+
     # Create a survey template first
     @survey_template = SurveyEngine::SurveyTemplate.create!(
       name: "Test Template"
     )
-    
+
     @survey = SurveyEngine::Survey.create!(
       title: "Test Survey with Conditional Questions",
       survey_template: @survey_template,
@@ -49,9 +49,9 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
       is_required: false,
       order_position: 2,
       conditional_parent_id: @parent_question.id,
-      conditional_type: 'scale',
-      conditional_logic_type: 'single',
-      conditional_operator: 'less_than_or_equal',
+      conditional_type: "scale",
+      conditional_logic_type: "single",
+      conditional_operator: "less_than_or_equal",
       conditional_value: 2,
       show_if_condition_met: true
     )
@@ -61,7 +61,7 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
       email: "test@example.com",
       status: "invited"
     )
-    
+
     @response = @survey.responses.create!(
       participant: @participant
     )
@@ -76,23 +76,23 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
   test "conditional questions are shown on page reload when parent answer triggers them" do
     # Visit the survey answer page
     get survey_engine.answer_survey_path(@survey, email: @participant.email)
-    
+
     assert_response :success
-    
+
     # Check that both questions are present in the DOM
     assert_select "div[data-question-id='#{@parent_question.id}']", 1
     assert_select "div[data-question-id='#{@child_question.id}']", 1
-    
+
     # The parent question should be visible (no style="display: none;")
     assert_select "div[data-question-id='#{@parent_question.id}'][style*='display: none']", 0
-    
+
     # The conditional question should have style="display: none;" initially
     # but should be made visible by JavaScript on page load
     assert_select "div[data-question-id='#{@child_question.id}'][style*='display: none']", 1
-    
+
     # Check that the parent question has the correct answer selected
     assert_select "input[name='answers[#{@parent_question.id}][numeric_answer]'][value='2'][checked='checked']", 1
-    
+
     # Verify the conditional flow configuration includes our questions
     config_script = css_select("script").find { |s| s.text.include?("SurveyConditionalFlow") }
     assert config_script.present?, "Should include conditional flow initialization script"
@@ -103,37 +103,37 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
   test "conditional questions remain hidden when parent answer does not trigger them" do
     # Update parent answer to NOT trigger the conditional
     @parent_answer.update!(numeric_answer: 4)  # This should NOT trigger (>2)
-    
+
     get survey_engine.answer_survey_path(@survey, email: @participant.email)
-    
+
     assert_response :success
-    
+
     # Check that both questions are present
     assert_select "div[data-question-id='#{@parent_question.id}']", 1
     assert_select "div[data-question-id='#{@child_question.id}']", 1
-    
+
     # The conditional question should remain hidden
     assert_select "div[data-question-id='#{@child_question.id}'][style*='display: none']", 1
-    
+
     # Check that the parent has the correct value selected
     assert_select "input[name='answers[#{@parent_question.id}][numeric_answer]'][value='4'][checked='checked']", 1
   end
 
   test "JavaScript evaluateInitialState method properly handles existing answers" do
     get survey_engine.answer_survey_path(@survey, email: @participant.email)
-    
+
     assert_response :success
-    
+
     # Verify the conditional flow configuration is present and correctly configured
     config_script = css_select("script").find { |s| s.text.include?("SurveyConditionalFlow") }
     assert config_script.present?, "Should include conditional flow initialization script"
-    
+
     # Check that config includes both parent and child questions
     script_text = config_script.text
     assert_match(/conditionalFlow\.initialize/, script_text)
     assert script_text.include?(@parent_question.id.to_s), "Should include parent question ID in config"
     assert script_text.include?(@child_question.id.to_s), "Should include child question ID in config"
-    
+
     # Verify that the conditional configuration includes the necessary operator and value
     assert_match(/"operator":"less_than_or_equal"/, script_text)
     assert_match(/"value":2/, script_text)
@@ -147,24 +147,24 @@ class ConditionalReloadTest < ActionDispatch::IntegrationTest
       is_required: false,
       order_position: 3,
       conditional_parent_id: @parent_question.id,
-      conditional_type: 'scale',
-      conditional_logic_type: 'single',
-      conditional_operator: 'equal_to',
+      conditional_type: "scale",
+      conditional_logic_type: "single",
+      conditional_operator: "equal_to",
       conditional_value: 1,  # Only show if rating is exactly 1
       show_if_condition_met: true
     )
-    
+
     # Update parent answer to trigger first but not second conditional
     @parent_answer.update!(numeric_answer: 2)  # Triggers first (<=2) but not second (=1)
-    
+
     get survey_engine.answer_survey_path(@survey, email: @participant.email)
-    
+
     assert_response :success
-    
+
     # Both conditional questions should be present
     assert_select "div[data-question-id='#{@child_question.id}']", 1
     assert_select "div[data-question-id='#{@child_question_2.id}']", 1
-    
+
     # Both should initially be hidden (will be shown by JS if conditions met)
     assert_select "div[data-question-id='#{@child_question.id}'][style*='display: none']", 1
     assert_select "div[data-question-id='#{@child_question_2.id}'][style*='display: none']", 1

@@ -42,7 +42,7 @@ module SurveyEngine
 
     test "should require unique answer-option combination" do
       AnswerOption.create!(answer: @answer, option: @option)
-      
+
       duplicate = AnswerOption.new(answer: @answer, option: @option)
       assert_invalid duplicate
       assert_validation_error duplicate, :answer_id
@@ -62,7 +62,7 @@ module SurveyEngine
     # Delegations
     test "should delegate option properties" do
       answer_option = AnswerOption.create!(answer: @answer, option: @option)
-      
+
       assert_equal @option.option_text, answer_option.option_text
       assert_equal @option.option_value, answer_option.option_value
       assert_equal @option.is_other?, answer_option.is_other?
@@ -83,7 +83,7 @@ module SurveyEngine
         option_value: "other",
         order_position: 1
       )
-      
+
       answer_option = AnswerOption.new(answer: @answer, option: other_option)
       assert_invalid answer_option
       assert_validation_error answer_option, :option
@@ -97,7 +97,7 @@ module SurveyEngine
     # Scopes
     test "should have recent scope" do
       answer_option1 = AnswerOption.create!(answer: @answer, option: @option)
-      
+
       travel 1.hour do
         second_option = Option.create!(
           question: @question,
@@ -106,7 +106,7 @@ module SurveyEngine
           order_position: 2
         )
         answer_option2 = AnswerOption.create!(answer: @answer, option: second_option)
-        
+
         # Recent scope should have newer first
         assert_equal answer_option2, AnswerOption.recent.first
       end

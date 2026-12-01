@@ -13,7 +13,7 @@ class CreateSurveyEngineOptions < ActiveRecord::Migration[7.1]
       t.timestamps null: false
     end
 
-    add_index :survey_engine_options, [:question_id, :order_position], unique: true
-    add_index :survey_engine_options, [:question_id, :is_active]
+    add_index :survey_engine_options, [ :question_id, :order_position ], unique: true
+    add_index :survey_engine_options, [ :question_id, :is_active ]
   end
 end

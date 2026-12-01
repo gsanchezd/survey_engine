@@ -92,7 +92,7 @@ q3 = survey_template.questions.create!(
 # Add options for matrix question
 scale_options = [
   "Muy en desacuerdo",
-  "En desacuerdo", 
+  "En desacuerdo",
   "Ni en acuerdo ni en desacuerdo",
   "De acuerdo",
   "Muy de acuerdo"

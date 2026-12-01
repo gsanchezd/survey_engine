@@ -8,7 +8,7 @@ class SeedQuestionTypes < ActiveRecord::Migration[7.1]
         allows_multiple_selections: false
       },
       {
-        name: "single_choice", 
+        name: "single_choice",
         description: "Single selection",
         allows_options: true,
         allows_multiple_selections: false
@@ -50,7 +50,7 @@ class SeedQuestionTypes < ActiveRecord::Migration[7.1]
 
   def down
     SurveyEngine::QuestionType.where(
-      name: ["text", "single_choice", "multiple_choice", "scale", "boolean", "number"]
+      name: [ "text", "single_choice", "multiple_choice", "scale", "boolean", "number" ]
     ).destroy_all
   end
 end

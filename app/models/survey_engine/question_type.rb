@@ -7,92 +7,92 @@ module SurveyEngine
     has_many :questions, dependent: :restrict_with_error
 
     validates :name, presence: true, uniqueness: true
-    validates :allows_options, inclusion: { in: [true, false] }
-    validates :allows_multiple_selections, inclusion: { in: [true, false] }
+    validates :allows_options, inclusion: { in: [ true, false ] }
+    validates :allows_multiple_selections, inclusion: { in: [ true, false ] }
 
     # Standard question types
     STANDARD_TYPES = {
       text: {
-        name: 'text',
-        description: 'Entrada de texto libre',
+        name: "text",
+        description: "Entrada de texto libre",
         allows_options: false,
         allows_multiple_selections: false
       },
       textarea: {
-        name: 'textarea',
-        description: 'Área de texto grande',
+        name: "textarea",
+        description: "Área de texto grande",
         allows_options: false,
         allows_multiple_selections: false
       },
       number: {
-        name: 'number',
-        description: 'Entrada numérica',
+        name: "number",
+        description: "Entrada numérica",
         allows_options: false,
         allows_multiple_selections: false
       },
       scale: {
-        name: 'scale',
-        description: 'Escala Likert o de valoración',
+        name: "scale",
+        description: "Escala Likert o de valoración",
         allows_options: false,
         allows_multiple_selections: false
       },
       single_choice: {
-        name: 'single_choice',
-        description: 'Selección única (radio buttons)',
+        name: "single_choice",
+        description: "Selección única (radio buttons)",
         allows_options: true,
         allows_multiple_selections: false
       },
       multiple_choice: {
-        name: 'multiple_choice',
-        description: 'Selección múltiple (checkboxes)',
+        name: "multiple_choice",
+        description: "Selección múltiple (checkboxes)",
         allows_options: true,
         allows_multiple_selections: true
       },
       dropdown_single: {
-        name: 'dropdown_single',
-        description: 'Lista desplegable de selección única',
+        name: "dropdown_single",
+        description: "Lista desplegable de selección única",
         allows_options: true,
         allows_multiple_selections: false
       },
       dropdown_multiple: {
-        name: 'dropdown_multiple',
-        description: 'Lista desplegable de selección múltiple',
+        name: "dropdown_multiple",
+        description: "Lista desplegable de selección múltiple",
         allows_options: true,
         allows_multiple_selections: true
       },
       boolean: {
-        name: 'boolean',
-        description: 'Sí/No o Verdadero/Falso',
+        name: "boolean",
+        description: "Sí/No o Verdadero/Falso",
         allows_options: false,
         allows_multiple_selections: false
       },
       date: {
-        name: 'date',
-        description: 'Selector de fecha',
+        name: "date",
+        description: "Selector de fecha",
         allows_options: false,
         allows_multiple_selections: false
       },
       email: {
-        name: 'email',
-        description: 'Entrada de email con validación',
+        name: "email",
+        description: "Entrada de email con validación",
         allows_options: false,
         allows_multiple_selections: false
       },
       matrix_scale: {
-        name: 'matrix_scale',
-        description: 'Matriz de escala Likert',
+        name: "matrix_scale",
+        description: "Matriz de escala Likert",
         allows_options: true,
         allows_multiple_selections: false
       },
       matrix_choice: {
-        name: 'matrix_choice',
-        description: 'Matriz de selección única',
+        name: "matrix_choice",
+        description: "Matriz de selección única",
         allows_options: true,
         allows_multiple_selections: false
       },
       ranking: {
-        name: 'ranking',
-        description: 'Ordenar elementos por prioridad',
+        name: "ranking",
+        description: "Ordenar elementos por prioridad",
         allows_options: true,
         allows_multiple_selections: true
       }

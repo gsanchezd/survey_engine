@@ -1,24 +1,24 @@
-require 'rails/generators'
+require "rails/generators"
 
 module SurveyEngine
   module Generators
     class JavascriptGenerator < Rails::Generators::Base
       desc "Export SurveyEngine JavaScript files for customization"
-      
-      source_root File.expand_path('templates', __dir__)
-      
-      class_option :output_path, type: :string, default: "app/assets/javascripts/survey_engine", 
+
+      source_root File.expand_path("templates", __dir__)
+
+      class_option :output_path, type: :string, default: "app/assets/javascripts/survey_engine",
                    desc: "Output path for JavaScript files"
-      
+
       def copy_javascript_files
         say "Exporting SurveyEngine JavaScript files...", :green
-        
+
         # Read the JavaScript file content and create the destination file
-        # From: lib/generators/survey_engine/javascript_generator.rb 
+        # From: lib/generators/survey_engine/javascript_generator.rb
         # To:   app/assets/javascripts/survey_engine/application.js
         source_path = File.expand_path("../../../app/assets/javascripts/survey_engine/application.js", __dir__)
         destination_path = File.join(options[:output_path], "survey_engine.js")
-        
+
         if File.exist?(source_path)
           javascript_content = File.read(source_path)
           create_file destination_path, javascript_content
@@ -26,15 +26,15 @@ module SurveyEngine
         else
           say "Error: Could not find source JavaScript file at #{source_path}", :red
         end
-        
+
         say ""
         say "JavaScript files exported successfully!", :green
         say ""
         show_usage_instructions
       end
-      
+
       private
-      
+
       def show_usage_instructions
         say "Files exported:", :blue
         say "  - #{File.join(options[:output_path], 'survey_engine.js')}"

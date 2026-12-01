@@ -12,11 +12,11 @@ module SurveyEngine
         qt.allows_options = false
         qt.allows_multiple_selections = false
       end
-      
+
       # Create survey template and survey
       @template = SurveyTemplate.create!(name: "Conditional Required Test #{Time.current.to_f}")
       @survey = Survey.create!(title: "Test Survey", survey_template: @template, is_active: true)
-      
+
       # Create participant and response
       @participant = Participant.create!(survey: @survey, email: "test@example.com", status: "invited")
       @response = Response.create!(survey: @survey, participant: @participant)
@@ -76,12 +76,12 @@ module SurveyEngine
       assert_includes visible_questions, satisfaction_question
       assert_includes visible_questions, final_question
       assert_not_includes visible_questions, improvement_question
-      
+
       # The form should be completable even though improvement_question is required
       # but hidden due to conditional logic
       assert_equal 100.0, @response.completion_percentage
       assert_equal 0, @response.unanswered_questions.count
-      
+
       # Validate that the response can be marked as completed
       @response.completed_at = Time.current
       assert @response.valid?, "Response should be valid even with hidden required question"
@@ -139,12 +139,12 @@ module SurveyEngine
       assert_includes visible_questions, satisfaction_question
       assert_includes visible_questions, improvement_question
       assert_includes visible_questions, final_question
-      
+
       # The form should NOT be complete - missing the required improvement question
       assert_equal 66.67, @response.completion_percentage.round(2)
       assert_equal 1, @response.unanswered_questions.count
       assert_includes @response.unanswered_questions, improvement_question
-      
+
       # Now answer the improvement question
       Answer.create!(
         response: @response,
@@ -234,7 +234,7 @@ module SurveyEngine
 
       # Only answered the parent question - 50% complete
       assert_equal 50.0, @response.completion_percentage
-      
+
       # Answer the visible conditional question
       Answer.create!(
         response: @response,
@@ -247,6 +247,5 @@ module SurveyEngine
       assert_equal 100.0, @response.completion_percentage
       assert_equal 0, @response.unanswered_questions.count
     end
-
   end
 end

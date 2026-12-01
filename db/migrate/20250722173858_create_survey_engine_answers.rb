@@ -14,7 +14,7 @@ class CreateSurveyEngineAnswers < ActiveRecord::Migration[7.1]
       t.timestamps
     end
 
-    add_index :survey_engine_answers, [:response_id, :question_id], unique: true, name: 'index_answers_on_response_question'
+    add_index :survey_engine_answers, [ :response_id, :question_id ], unique: true, name: 'index_answers_on_response_question'
     add_index :survey_engine_answers, :answered_at
   end
 end

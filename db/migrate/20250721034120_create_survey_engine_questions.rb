@@ -23,15 +23,15 @@ class CreateSurveyEngineQuestions < ActiveRecord::Migration[7.1]
       t.timestamps null: false
     end
 
-    add_index :survey_engine_questions, [:survey_id, :order_position], unique: true
+    add_index :survey_engine_questions, [ :survey_id, :order_position ], unique: true
   end
 
   def down
     # Only remove the index if it exists (it may have been removed by other migrations)
-    if index_exists?(:survey_engine_questions, [:survey_id, :order_position])
-      remove_index :survey_engine_questions, [:survey_id, :order_position]
+    if index_exists?(:survey_engine_questions, [ :survey_id, :order_position ])
+      remove_index :survey_engine_questions, [ :survey_id, :order_position ]
     end
-    
+
     drop_table :survey_engine_questions
   end
 end

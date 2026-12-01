@@ -4,8 +4,8 @@ module SurveyEngine
   class OptionConditionalTest < ActiveSupport::TestCase
     def setup
       @template = SurveyTemplate.create!(name: "Option Conditional Test")
-      @single_choice_type = QuestionType.find_by(name: 'single_choice')
-      @text_type = QuestionType.find_by(name: 'text')
+      @single_choice_type = QuestionType.find_by(name: "single_choice")
+      @text_type = QuestionType.find_by(name: "text")
     end
 
     test "option conditional question shows when trigger option is selected" do
@@ -26,7 +26,7 @@ module SurveyEngine
 
       no_option = Option.create!(
         question: parent_question,
-        option_text: "No", 
+        option_text: "No",
         option_value: "no",
         order_position: 2
       )
@@ -84,7 +84,7 @@ module SurveyEngine
       # Create a different response for the "No" test
       participant_2 = Participant.create!(survey: survey, email: "test2@example.com")
       response_2 = Response.create!(survey: survey, participant: participant_2)
-      
+
       no_answer = Answer.new(
         response: response_2,
         question: parent_question
@@ -127,7 +127,7 @@ module SurveyEngine
       )
 
       red_option = Option.create!(question: parent_question, option_text: "Red", option_value: "red", order_position: 1)
-      blue_option = Option.create!(question: parent_question, option_text: "Blue", option_value: "blue", order_position: 2)  
+      blue_option = Option.create!(question: parent_question, option_text: "Blue", option_value: "blue", order_position: 2)
       green_option = Option.create!(question: parent_question, option_text: "Green", option_value: "green", order_position: 3)
 
       # Create conditional question that shows for Red OR Blue

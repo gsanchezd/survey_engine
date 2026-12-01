@@ -10,7 +10,7 @@ mount SurveyEngine::Engine => "/surveys"
 #   member do
 #     get :answer
 #     post :submit_answer
-#     get :completed  
+#     get :completed
 #     get :results
 #   end
 # end
