@@ -50,9 +50,12 @@ bundle-audit check --update                     # siempre; avisos de seguridad e
 (cd test/dummy && bundle-audit check)           # la dummy tiene su propio Gemfile.lock
 ```
 
-- **RuboCop:** una infracción nueva se arregla, no se deja para después. Ojo con `-A`: varias
-  correcciones "inseguras" cambian el comportamiento, como `map { }.compact` → `filter_map`, que
-  descarta también los `false`. `-a` solo aplica las seguras.
+- **RuboCop:** sale limpio desde 0.1.21, y el CI falla si no. Una infracción nueva se arregla, no
+  se deja para después. Ojo con `-A`: varias correcciones "inseguras" cambian el comportamiento,
+  como `map { }.compact` → `filter_map`, que descarta también los `false`. `-a` solo aplica las
+  seguras. Un cambio de sólo formato va en un commit propio y se agrega a
+  `.git-blame-ignore-revs`, para que `git blame` lo salte (en local hace falta
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`; GitHub lo lee solo).
 - **Brakeman:** una advertencia nueva se arregla. Si de verdad es un falso positivo, se agrega a
   `config/brakeman.ignore` con `brakeman -I` y una nota que diga por qué, nunca sin nota.
 - **bundler-audit:** compara cada `Gemfile.lock` contra la base pública de avisos (por eso el
