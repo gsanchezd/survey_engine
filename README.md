@@ -64,6 +64,12 @@ rails generate survey_engine:install --locale=en --controller
 
 # Export JavaScript files for customization
 rails generate survey_engine:javascript
+
+# Export views, helpers and stylesheet for customization
+rails generate survey_engine:views
+
+# Export only the helpers
+rails generate survey_engine:helpers
 ```
 
 **What the generators create:**
@@ -76,6 +82,8 @@ rails generate survey_engine:javascript
 | `install` | `config/locales/survey_engine.en.yml` | English translations |
 | `install --controller` | `app/controllers/surveys_controller.rb` | Custom controller |
 | `javascript` | `app/assets/javascripts/survey_engine/survey_engine.js` | JavaScript functionality |
+| `views` | `app/views/survey_engine/`, `app/assets/stylesheets/survey_engine/application.css` | Views and stylesheet (also runs `helpers`) |
+| `helpers` | `app/helpers/survey_engine/` | View helpers |
 
 **Generator Features:**
 - ✅ **Zero Configuration**: Works out of the box with Devise
@@ -200,6 +208,28 @@ The engine includes a comprehensive CSS system with:
 - `.survey-question` - Individual question containers
 - `.survey-form-*` - Form elements and layout
 
+### Views, Helpers and Styles Customization
+
+To change the markup, export the engine's views, helpers and stylesheet:
+
+```bash
+# Views, helpers and stylesheet
+rails generate survey_engine:views
+
+# Only the helpers (all of them, or some)
+rails generate survey_engine:helpers
+rails generate survey_engine:helpers --helpers conditional_flow
+```
+
+The generators copy the gem's current files to the same paths in your application
+(`app/views/survey_engine/`, `app/helpers/survey_engine/`,
+`app/assets/stylesheets/survey_engine/application.css`), where they take precedence over the
+gem's. Each exported helper starts with a notice saying which gem version it came from.
+
+From then on those files are yours: gem updates no longer reach them. To bring in a newer
+version, run the generator again with `--force`, which overwrites your customizations, so review
+the diff before committing.
+
 ### JavaScript Customization
 
 SurveyEngine includes advanced JavaScript functionality for conditional questions, matrix interactions, and ranking drag-and-drop. You can export and customize these JavaScript files for your specific needs.
@@ -250,17 +280,20 @@ rails generate survey_engine:javascript --output_path="app/assets/javascripts/cu
 After exporting the JavaScript files:
 
 **1. Include the JavaScript file in your application:**
+
 ```erb
 <%= javascript_include_tag 'survey_engine/survey_engine' %>
 ```
 
 **2. Initialize the conditional flow system:**
+
 ```erb
 <!-- In your survey view -->
 <%= initialize_conditional_flow(@survey, @questions) %>
 ```
 
 Or manually with JavaScript:
+
 ```html
 <script>
   document.addEventListener('DOMContentLoaded', function() {
@@ -272,13 +305,16 @@ Or manually with JavaScript:
 </script>
 ```
 
-**3. Advanced Configuration (Optional):**
+**3. Pre-loaded question data (optional):**
+
+By default the questions are read from the `data-*` attributes of the page. You can pass them
+instead (`questions` is the only option the constructor reads):
+
 ```javascript
-// Initialize with custom configuration
 window.surveyConditionalFlow = new SurveyConditionalFlow({
-  questions: customQuestionData,  // Pre-load question data
-  debug: true                     // Enable debug logging
+  questions: customQuestionData
 });
+window.surveyConditionalFlow.initialize();
 ```
 
 #### Customization Examples
