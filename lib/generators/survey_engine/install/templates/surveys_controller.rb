@@ -62,7 +62,6 @@ class SurveysController < ApplicationController
       participant: @participant
     )
 
-    set_session_data(@email, @response.id)
     @questions = @survey.questions.ordered.includes(:question_type, :options, :conditional_questions, :conditional_parent)
 
     # Get existing answers
@@ -74,7 +73,10 @@ class SurveysController < ApplicationController
 
   def submit_answer
     @survey = SurveyEngine::Survey.find_by!(uuid: params[:id])
-    @response = find_current_response
+    @participant = participant_que_puede_responder
+    return unless @participant
+
+    @response = @participant.response || SurveyEngine::Response.create!(survey: @survey, participant: @participant)
 
     errors = []
     saved_count = 0
@@ -186,8 +188,6 @@ class SurveysController < ApplicationController
           @response.complete!
           @response.participant.complete!
 
-          clear_session_data
-
           redirect_to completed_survey_path(@survey, email_params)
         end
       end
@@ -252,22 +252,28 @@ class SurveysController < ApplicationController
     {}
   end
 
-  def set_session_data(email, response_id)
-    session[:response_id] = response_id
-  end
-
-  def clear_session_data
-    session.delete(:response_id)
-  end
-
-  def find_current_response
-    if session[:response_id]
-      SurveyEngine::Response.find(session[:response_id])
-    else
-      email = resolve_participant_email
-      participant = SurveyEngine::Participant.find_by(survey: @survey, email: email)
-      participant&.response
+  # Sólo responde quien tiene participante en la encuesta (la invitación) y todavía no la
+  # completó: lo mismo que exige la acción answer antes de mostrar el formulario.
+  # Devuelve nil después de redirigir.
+  def participant_que_puede_responder
+    email = resolve_participant_email
+    if email.blank?
+      redirect_to survey_path(@survey), alert: t("survey_engine.flash.authentication_required")
+      return nil
     end
+
+    participant = SurveyEngine::Participant.find_by(survey: @survey, email: email)
+    if participant.nil?
+      redirect_to survey_path(@survey), alert: t("survey_engine.flash.not_invited")
+      return nil
+    end
+
+    if participant.completed?
+      redirect_to completed_survey_path(@survey), alert: t("survey_engine.flash.already_completed")
+      return nil
+    end
+
+    participant
   end
 
   def validate_required_fields_for_completion(survey, response)
